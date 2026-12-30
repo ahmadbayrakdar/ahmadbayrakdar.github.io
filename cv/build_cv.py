@@ -34,7 +34,7 @@ AI_WORK = {
         "Ran a team of agents for about three weeks: 1,229 tasks and 265 questions, 9 of which needed me. No agent approves its own work.",
     ]),
     "support": ("Support agent for a Shopify store, 2025", [
-        "Reads the inbox, looks up orders in Shopify, searches the store's documents (RAG) and writes the reply. Handles only senders on an allowed list, and flags emails that need a person. Python, FastAPI, OpenAI, ChromaDB, Docker, GitLab CI.",
+        "Replied to real customers: read the inbox, looked up orders in Shopify and searched the store's documents (RAG). Complaints, urgent and legal emails went to a person. Python, FastAPI, OpenAI, DeepSeek, ChromaDB, Docker, GitLab CI.",
     ]),
     "jobs": ("Job-market data system, 2026", [
         "Collects public job posts and answers questions through a dashboard, an API and a read-only MCP server. Python, FastAPI, SQLite.",
