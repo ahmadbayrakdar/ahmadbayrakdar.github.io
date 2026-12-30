@@ -13,7 +13,7 @@ interface Props {
 const { title, description, image, imageAlt, type = 'website', noindex = false, jsonLd = [] } = Astro.props;
 const site = Astro.site ?? new URL('https://ahmadbayrakdar.github.io');
 const canonical = new URL(Astro.url.pathname, site).toString();
-const img = absoluteUrl(image ?? '/images/ahmadbayrakdar.jpg', site);
+const img = absoluteUrl(image ?? '/images/og.png', site);
 ---
 <title>{title}</title>
 <meta name="description" content={description} />

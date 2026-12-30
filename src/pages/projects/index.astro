@@ -1,30 +1,13 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Shot from '../../components/Shot.astro';
-import { getProfile, getProjects, coverOf, cleanTitle, type Project } from '../../lib/data';
-import { CASE_STUDIES } from '../../data/home';
-
-const profile = await getProfile();
-const projects = await getProjects();
-const list = CASE_STUDIES.map((s) => projects.find((p) => p.slug === s)).filter((p): p is Project => !!p);
-const shotOf = (p: Project) => {
-  const c = coverOf(p);
-  return c && !/ cover$/i.test(c.alt ?? '') ? c : null;
-};
+// The list lives on the home page now; this keeps old links working.
 ---
-<Base title={`Case studies | ${profile.name}, AI Product Engineer`} description="AI agents, marketplaces, medical software and business websites: what was wrong, what I did and how it works.">
-  <div class="page">
-    <div class="wrap">
-      <h1>Case studies</h1>
-      <p class="lead" style="margin-top:20px">What was wrong, what I did and how it works. Client names are left out where the work is confidential.</p>
-      <ul class="study-list">
-        {list.map((p) => (
-          <li class="study">
-            <div><h2 style="font-size:clamp(1.4rem,1.2rem + 1vw,2rem)"><a href={`/projects/${p.slug}/`}>{cleanTitle(p)}</a></h2><p>{p.tagline ?? p.summary}</p></div>
-            {shotOf(p) && <a href={`/projects/${p.slug}/`} tabindex="-1" aria-hidden="true"><Shot media={shotOf(p)} alt="" sizes="(min-width: 900px) 380px, 100vw" /></a>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </div>
-</Base>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Work | Ahmad Bayrakdar</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://ahmadbayrakdar.github.io/" />
+    <meta http-equiv="refresh" content="0;url=/#work" />
+  </head>
+  <body><p>The work is on the <a href="/#work">home page</a>.</p></body>
+</html>

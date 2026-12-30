@@ -1,7 +1,7 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '../styles/site.css';
-import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import font from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -15,10 +15,7 @@ interface Props {
   type?: 'website' | 'article';
   noindex?: boolean;
   jsonLd?: Record<string, unknown>[];
-  /** The header sits on the green mat (home) or on the page colour (everything else). */
-  onMat?: boolean;
 }
-const { onMat = false, ...seo } = Astro.props;
 const profile = await getProfile();
 ---
 <!doctype html>
@@ -26,14 +23,14 @@ const profile = await getProfile();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={onMat ? '#0F5B4C' : '#EDF2EF'} />
+    <meta name="theme-color" content="#2A1F8F" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
-    <SEO {...seo} />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <SEO {...Astro.props} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header profile={profile} onMat={onMat} />
+    <Header profile={profile} />
     <main id="main"><slot /></main>
     <Footer profile={profile} />
   </body>

@@ -1,0 +1,20 @@
+// Run: node scripts/test-desk.mjs
+import assert from 'node:assert/strict';
+import { answer, handle, mails, newShop } from '../src/desk/agent.ts';
+const by = (id) => mails.find((m) => m.id === id);
+let shop = newShop();
+const refund = handle(by('refund'), shop);
+assert.equal(refund.reply, null, 'a refund above the limit must not go out alone');
+assert.match(refund.ask.question, /180/);
+assert.equal(refund.ask.choices[1].reply, '', 'saying no sends nothing');
+const small = { ...shop, orders: shop.orders.map((o) => ({ ...o, total: 40 })) };
+assert.equal(handle(by('refund'), small).ask, null, 'a refund under the limit goes out');
+const late = { ...shop, orders: shop.orders.map((o) => ({ ...o, delivered: 45, total: 40 })) };
+assert.ok(handle(by('refund'), late).ask, 'a late refund goes to a person');
+assert.equal(handle(by('where'), shop).ask, null);
+assert.match(handle(by('where'), shop).reply, /today/);
+const baby = handle(by('baby'), shop);
+assert.equal(baby.reply, null, 'no document, no answer');
+shop = answer(shop, baby.ask.choices[1]);
+assert.match(handle(by('baby'), shop).reply, /out of reach/, 'the answer is remembered');
+console.log('desk: ok');

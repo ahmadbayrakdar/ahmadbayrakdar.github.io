@@ -15,7 +15,7 @@ export default defineConfig({
       filter: (page) => {
         if (page.includes('/admin/')) return false;
         const slug = page.match(/\/projects\/([^/]+)\/$/)?.[1];
-        return !slug || CASE_STUDIES.includes(slug);
+        return !page.endsWith('/projects/') && (!slug || CASE_STUDIES.includes(slug));
       },
     }),
   ],

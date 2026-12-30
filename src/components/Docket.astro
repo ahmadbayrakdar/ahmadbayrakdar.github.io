@@ -1,0 +1,47 @@
+---
+import { handle, mails, newShop } from '../desk/agent';
+import { docket } from '../desk/render';
+const first = mails[0]!;
+const names: Record<string, string> = { refund: 'Broken lamp', where: 'Late order', baby: 'Baby room' };
+---
+<div class="desk" id="desk">
+  <fieldset>
+    <legend>Give the agent an email</legend>
+    {mails.map((m, i) => (
+      <label><input type="radio" name="mail" value={m.id} checked={i === 0} /><span>{names[m.id]}</span></label>
+    ))}
+  </fieldset>
+  <p class="fine">A working sample with a made-up store. No AI model runs here, only the rules.</p>
+  <div class="docket" id="docket" set:html={docket(first, handle(first, newShop()), null)} />
+</div>
+<script>
+  import { answer, handle, mails, newShop } from '../desk/agent';
+  import { docket, type Done } from '../desk/render';
+  const box = document.getElementById('docket')!;
+  let shop = newShop();
+  let mail = mails[0]!;
+  let run = handle(mail, shop);
+  const draw = (done: Done, how: 'fresh' | 'decided') => {
+    box.className = `docket ${how}`;
+    box.innerHTML = docket(mail, run, done);
+  };
+  document.querySelectorAll<HTMLInputElement>('#desk input[name=mail]').forEach((r) => {
+    const open = () => {
+      mail = mails.find((m) => m.id === r.value)!;
+      run = handle(mail, shop);
+      draw(null, 'fresh');
+    };
+    r.addEventListener('change', open);
+    // Picking the same email again runs it again: that is how the learned answer shows.
+    r.addEventListener('click', () => { if (mail.id === r.value && box.dataset.done) open(); delete box.dataset.done; });
+  });
+  box.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-choice]');
+    if (!b || !run.ask) return;
+    const choice = run.ask.choices[Number(b.dataset.choice)]!;
+    shop = answer(shop, choice);
+    draw({ choice, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, 'decided');
+    box.dataset.done = '1';
+    box.querySelector<HTMLElement>('.record')?.focus({ preventScroll: true });
+  });
+</script>

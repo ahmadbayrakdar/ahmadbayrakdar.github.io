@@ -1,23 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import Bench from '../components/Bench.astro';
-import DotField from '../components/DotField.astro';
+import Docket from '../components/Docket.astro';
+import AgentLog from '../components/AgentLog.astro';
 import Shot from '../components/Shot.astro';
 import ContactSection from '../components/ContactSection.astro';
+import log from '../data/agent-log.json';
 import { getProfile, getProjects, coverOf } from '../lib/data';
-import { period } from '../lib/format';
-import { CLIENT_SITES, DESCRIPTION, PLATFORM, PROJECTS_FOR_HIRE, ROLES, TITLE } from '../data/home';
+import { fmtDate } from '../lib/format';
+import { CASES, DESCRIPTION, ROLE, STARTS, TITLE } from '../data/home';
 
 const profile = await getProfile();
 const projects = await getProjects();
-const bySlug = new Map(projects.map((p) => [p.slug, p]));
-const cover = (slug: string) => {
-  const p = bySlug.get(slug);
-  return p ? coverOf(p) : null;
-};
-const lab = bySlug.get('smart-lab')?.gallery ?? [];
-const clients = CLIENT_SITES.map((s) => bySlug.get(s)).filter((p) => !!p);
-
+const pics = (slug: string) => projects.find((p) => p.slug === slug)?.gallery ?? [];
+const dalelo = projects.find((p) => p.slug === CASES.dalelo);
+const lab = pics(CASES.lab);
+const n = (v: number) => v.toLocaleString('en-US');
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonLd = [
   {
@@ -26,14 +23,14 @@ const jsonLd = [
     mainEntity: {
       '@type': 'Person',
       name: profile.name,
-      jobTitle: 'AI Product Engineer',
+      jobTitle: ROLE,
       description: DESCRIPTION,
       url: `${site}/`,
-      image: `${site}/images/ahmadbayrakdar.jpg`,
+      image: `${site}/images/ahmad-desk-900.webp`,
       email: `mailto:${profile.email}`,
       address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
       knowsLanguage: ['ar', 'en'],
-      knowsAbout: ['AI agents', 'LLM evaluation', 'Model Context Protocol', 'Retrieval-augmented generation', 'Python', 'TypeScript', 'React', 'Node.js', 'Product design'],
+      knowsAbout: ['AI agents', 'LLM evaluation', 'Model Context Protocol', 'Retrieval-augmented generation', 'Python', 'TypeScript', 'React', 'Node.js'],
       alumniOf: 'International University for Science and Technology, Damascus',
       worksFor: { '@type': 'Organization', name: 'Growger' },
       sameAs: [profile.github, profile.linkedin, profile.youtube].filter(Boolean),
@@ -41,141 +38,101 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={TITLE} description={DESCRIPTION} image="/images/og.png" imageAlt="Ahmad Bayrakdar, AI Product Engineer" jsonLd={jsonLd} onMat>
-  <section class="mat hero" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
+<Base title={TITLE} description={DESCRIPTION} image="/images/og.png" imageAlt="A customer email, the agent's work and the decision left to a person, on white, yellow and pink copies" jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
       <div class="hero-copy">
-        <h1 id="hero-title">I build AI agents, and the checks that keep them honest.</h1>
-        <p class="lead">
-          I'm Ahmad, an AI product engineer in Egypt with 7+ years of shipped software. I take a product from idea to
-          launch: design, full-stack code, agents, testing and deployment.
+        <h1 id="hero-title">I put AI agents to work in real businesses</h1>
+        <p class="lead">I'm Ahmad Bayrakdar, a full-stack AI product engineer in Cairo. I build the agent, the software around it, and the point where it stops and asks a person.</p>
+        <p class="actions">
+          <a class="btn btn-sun" href="#contact">Tell me what you need</a>
+          {profile.resume_url && <a class="btn btn-pale" href={profile.resume_url}>Read my CV</a>}
         </p>
-        <div class="actions">
-          <a class="btn btn-mark" href="#contact">Email me about a role or project</a>
-          {profile.resume_url && <a class="btn btn-line" href={profile.resume_url}>Read my CV</a>}
-        </div>
-        <p class="hero-note">Remote worldwide, open to relocation.</p>
+        <p class="fine">{profile.availability}</p>
       </div>
-      <Bench />
+      <Docket />
     </div>
   </section>
 
-  <section class="band" aria-labelledby="platform-title">
-    <div class="wrap platform">
-      <div class="platform-copy">
-        <h2 id="platform-title">I ran a software team made of agents for four weeks.</h2>
-        <p>
-          I designed a platform where AI agents plan, build, test and review work, and built it with Claude Code. No task
-          counts as done because an agent says so. It needs evidence: a browser test, a measurement, a second reviewer.
-        </p>
-        <p>
-          When an agent gets stuck it asks a supervisor agent first. Only real decisions reach a person. I switched it off in
-          December 2026 with its full log intact, and use what it taught me on every project.
-        </p>
-        <p><a class="more" href={`/projects/${PLATFORM}/`}>How the platform works</a></p>
+  <section class="logs" aria-labelledby="log-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="log-title">Nineteen days of my own agents, hour by hour</h2>
+        <p class="lead">They started {n(log.totals.runs)} jobs. {log.totals.failed} failed, and {log.totals.flags} times the system raised a problem for a person.</p>
+        <p>Most of those jobs are small checks that run every few minutes. Half of the failures came from one job. I left all of it in, because this is what I would watch in your business too.</p>
+        <p>{log.totals.cleared} of the {log.totals.flags} problems are cleared.</p>
+        <p><a class="more" href={`/projects/${CASES.agents}/`}>How the system works</a></p>
       </div>
-      <DotField />
+      <AgentLog />
     </div>
   </section>
 
   <section id="work" class="work" aria-labelledby="work-title">
     <div class="wrap">
-      <h2 id="work-title">Work people use</h2>
+      <h2 id="work-title">Built for other people's businesses</h2>
 
-      <article class="job job-wide">
-        <a class="job-pic" href="/projects/dalelo/" tabindex="-1" aria-hidden="true"><Shot media={cover('dalelo')} alt="" sizes="(min-width: 1240px) 1180px, 100vw" /></a>
-        <div class="job-text">
-          <h3><a href="/projects/dalelo/">Dalelo, an Arabic-first marketplace</a></h3>
-          <div>
-            <p>Tens of thousands of property and vehicle listings, on the web and in mobile apps, built on code many people had touched before me.</p>
-            <p>I closed SQL injection, access-control and payment holes, built the API behind the mobile apps, brought Google Maps costs under control and shipped a full redesign in eight tested stages.</p>
+      <div class="pair">
+        <article class="job">
+          <h3><a href={`/projects/${CASES.support}/`}>A support agent for an online store</a></h3>
+          <p>A store on Shopify answered every email by hand. The agent looks up what a person would look up, then drafts the reply. The sample at the top of this page is a small model of it.</p>
+          <div class="slip">
+            <p class="who">Before it writes a word</p>
+            <dl><div><dt>The order</dt><dd>from Shopify</dd></div><div><dt>The return rule</dt><dd>from the store documents</dd></div><div><dt>Earlier emails</dt><dd>from the customer's history</dd></div></dl>
           </div>
-        </div>
-      </article>
-
-      <article class="job job-lab">
-        <div class="job-text">
-          <h3><a href="/projects/smart-lab/">Smart Lab, the system 20+ medical labs run on</a></h3>
-          <p>Reception needed too many clicks, and staff typed analyzer results by hand.</p>
-          <p>I redesigned the whole workflow in Figma, led the rebuild and connected the analyzers, so results go straight into the patient file. It works in Arabic, English and Turkish.</p>
-        </div>
-        <a class="lab-pics" href="/projects/smart-lab/" tabindex="-1" aria-hidden="true">
-          <Shot media={lab[2]} alt="" sizes="(min-width: 900px) 600px, 90vw" />
-          <Shot media={lab[0]} alt="" sizes="(min-width: 900px) 480px, 80vw" />
-        </a>
-      </article>
-
-      <article class="job job-mail">
-        <div class="mail-flow" role="img" aria-label="Example: a customer asks where order 1042 is. The agent finds the order in Shopify and the delivery rules in the store documents, then drafts a reply for the team.">
-          <div class="slip"><b>Customer email</b><p>Hi, where is my order #1042? It should be here by now.</p></div>
-          <div class="lookups">
-            <div class="slip"><b>Shopify</b><p>#1042 shipped Monday</p></div>
-            <div class="slip"><b>Store documents</b><p>Delivery takes 3 to 5 days</p></div>
+        </article>
+        <article class="job">
+          <h3><a href={`/projects/${CASES.jobs}/`}>A data system that admits what it doesn't know</a></h3>
+          <p>It turns public job posts into answers for people and for AI assistants. Every answer carries its sample size, and a thin sample gets no figure at all.</p>
+          <div class="slip">
+            <p class="who">What does a nurse earn?</p>
+            <dl><div><dt>Posts with a salary</dt><dd>11</dd></div><div><dt>Posts needed</dt><dd>20</dd></div><div><dt>Answer</dt><dd>Not enough to say</dd></div></dl>
+            <p class="fine">Example values. The limit of 20 is real.</p>
           </div>
-          <div class="slip slip-draft"><b>Draft for the team</b><p>Your order left on Monday. Delivery takes 3 to 5 days, so it should reach you this week.</p></div>
-          <p class="fine">Made-up example. The client's data is private.</p>
-        </div>
-        <div class="job-text">
-          <h3><a href="/projects/ai-email-support-agent/">A support agent that looks things up before it answers</a></h3>
-          <p>A Shopify brand answered every customer email by hand.</p>
-          <p>The agent reads the inbox, finds the order and the store's own rules, and drafts a reply based on them. Built with Python, FastAPI, OpenAI and ChromaDB.</p>
-        </div>
-      </article>
-
-      <article class="job job-shrub">
-        <div class="job-text">
-          <h3><a href="/projects/shrubhub/">ShrubHub, 3D garden design sold online</a></h3>
-          <p>Three years on the product team of a US company: shop, design orders, and portals for customers, designers and installers. I also automated calls and email with AI.</p>
-        </div>
-        <a class="job-pic" href="/projects/shrubhub/" tabindex="-1" aria-hidden="true"><Shot media={cover('shrubhub')} alt="" sizes="(min-width: 900px) 700px, 100vw" /></a>
-      </article>
-
-      <div class="clients">
-        <h3><a href="/projects/monetizerengine-websites/">30+ websites for local businesses in the USA</a></h3>
-        <ul>
-          {clients.map((p) => (
-            <li><a href={p.live_url ?? `/projects/${p.slug}/`} rel="noopener"><Shot media={coverOf(p)} alt="" sizes="(min-width: 900px) 380px, 50vw" /><span>{p.title}</span></a></li>
-          ))}
-        </ul>
+        </article>
       </div>
-      <p class="after-work"><a class="more" href="/projects/">See all case studies</a></p>
+
+      <article class="job wide">
+        <div class="say">
+          <h3><a href={`/projects/${CASES.dalelo}/`}>Dalelo, a marketplace in Arabic</a></h3>
+          <p>Tens of thousands of listings on the web and in mobile apps. I built the API behind the apps, made search understand areas, and released a full redesign in eight tested stages.</p>
+        </div>
+        {dalelo && <a class="pic" href={`/projects/${CASES.dalelo}/`} tabindex="-1" aria-hidden="true"><Shot media={coverOf(dalelo)} alt="" sizes="(min-width: 1240px) 1160px, 100vw" /></a>}
+      </article>
+
+      <article class="job lab">
+        <a class="pic" href={`/projects/${CASES.lab}/`} tabindex="-1" aria-hidden="true"><Shot media={lab[0]} alt="" sizes="(min-width: 900px) 660px, 100vw" /></a>
+        <div class="say">
+          <h3><a href={`/projects/${CASES.lab}/`}>Smart Lab, used by more than 20 medical labs</a></h3>
+          <p>Staff typed results in from the analyzers by hand. I redesigned the whole workflow, led the rebuild and connected the machines, so a result goes straight into the patient's file.</p>
+        </div>
+      </article>
+
     </div>
   </section>
 
-  <section id="hire" class="band" aria-labelledby="hire-title">
+  <section class="start" aria-labelledby="start-title">
     <div class="wrap">
-      <h2 id="hire-title">Two ways to work with me</h2>
-      <div class="hire-grid">
-        <div>
-          <h3>On your team</h3>
-          <dl>{ROLES.map((r) => <div><dt>{r.name}</dt><dd>{r.text}</dd></div>)}</dl>
-        </div>
-        <div>
-          <h3>On one project</h3>
-          <dl>{PROJECTS_FOR_HIRE.map((r) => <div><dt>{r.name}</dt><dd>{r.text}</dd></div>)}</dl>
-          <p class="hire-how">You get a fixed price in writing before I start, and a documented handover at the end.</p>
-        </div>
-      </div>
+      <h2 id="start-title">How I would start with you</h2>
+      <ol>{STARTS.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}</ol>
     </div>
   </section>
 
-  <section id="experience" class="about" aria-labelledby="about-title">
-    <div class="wrap about-grid">
-      <div class="about-person">
-        <img src="/images/ahmadbayrakdar-720.webp" srcset="/images/ahmadbayrakdar-480.webp 480w, /images/ahmadbayrakdar-720.webp 720w" sizes="(min-width: 900px) 380px, 70vw" width="720" height="960" alt="Ahmad Bayrakdar" loading="lazy" decoding="async" />
-        <p>I studied computer engineering in Damascus and live in Egypt. I design in Figma, write the code, run the servers, and work in Arabic and English.</p>
-      </div>
+  <section id="about" class="about" aria-labelledby="about-title">
+    <div class="wrap split">
+      <img src="/images/ahmad-desk-900.webp" srcset="/images/ahmad-desk-480.webp 480w, /images/ahmad-desk-900.webp 900w" sizes="(min-width: 900px) 440px, 100vw" width="900" height="1080" alt="Ahmad Bayrakdar working on a laptop at a desk" loading="lazy" decoding="async" />
       <div>
-        <h2 id="about-title">Seven years, start to finish</h2>
-        <ol class="xp">
-          {(profile.experience ?? []).map((e) => (
+        <h2 id="about-title">Seven years of shipping, one person to call</h2>
+        {profile.about.map((p) => <p>{p}</p>)}
+        <dl class="skills">{profile.expertise.map((e) => <div><dt>{e.title}</dt><dd>{e.skills.join(', ')}</dd></div>)}</dl>
+        <ol class="jobs">
+          {profile.experience.map((e) => (
             <li>
-              <div class="xp-head"><h3>{e.role}, {e.company}</h3><p>{period(e.start, e.end || null).replace(' — ', ' to ').replace('Present', 'now')}</p></div>
-              <p>{e.bullets?.[0]}</p>
+              <h3>{e.role}, {e.company}</h3>
+              <p class="when">{fmtDate(e.start)} to {fmtDate(e.end) || 'now'}</p>
+              <p>{e.bullets[0]}</p>
             </li>
           ))}
         </ol>
-        {profile.resume_url && <p><a class="more" href={profile.resume_url}>Full history in my CV (PDF)</a></p>}
       </div>
     </div>
   </section>

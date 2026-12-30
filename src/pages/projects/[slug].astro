@@ -2,135 +2,79 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Shot from '../../components/Shot.astro';
-import DotField from '../../components/DotField.astro';
-import { getProfile, getProjects, coverOf, yearsLabel, cleanTitle, type Project } from '../../lib/data';
+import AgentLog from '../../components/AgentLog.astro';
+import { getProfile, getProjects, coverOf, yearsLabel, type Project } from '../../lib/data';
 import { absoluteUrl, hostOf } from '../../lib/format';
-import { CASE_STUDIES, PLATFORM } from '../../data/home';
+import { CASES, CASE_STUDIES } from '../../data/home';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
-  const listed = CASE_STUDIES.map((s) => projects.find((p) => p.slug === s)).filter((p): p is Project => !!p);
+  const cases = CASE_STUDIES.map((s) => projects.find((p) => p.slug === s)).filter((p): p is Project => !!p);
   return projects.map((project) => {
-    const i = listed.indexOf(project);
-    return { params: { slug: project.slug }, props: { project, listed: i >= 0, next: i >= 0 ? listed[(i + 1) % listed.length]! : listed[0]! } };
+    const i = cases.indexOf(project);
+    return { params: { slug: project.slug }, props: { project, next: i < 0 ? null : cases[(i + 1) % cases.length]! } };
   });
 }) satisfies GetStaticPaths;
 
-interface Props { project: Project; listed: boolean; next: Project }
-const { project: p, listed, next } = Astro.props;
+interface Props { project: Project; next: Project | null }
+const { project: p, next } = Astro.props;
 const profile = await getProfile();
-const title = cleanTitle(p);
 const site = Astro.site!;
 const base = site.toString().replace(/\/$/, '');
 const cs = p.case_study ?? {};
 // Generated title cards are not evidence; only real screens are shown.
-const real = (p.gallery ?? []).filter((m) => !/ cover$/i.test(m.alt ?? ''));
+const shots = (p.gallery ?? []).filter((m) => !/ cover$/i.test(m.alt ?? ''));
 const first = coverOf(p);
-const cover = first && !/ cover$/i.test(first.alt ?? '') ? first : (real[0] ?? null);
-const rest = real.filter((m) => m.id !== cover?.id);
-const facts = [
-  { k: 'Role', v: p.role },
-  { k: 'When', v: yearsLabel(p).replace(' – ', ' to ').replace('Present', 'now') },
-  { k: 'For', v: p.client },
-].filter((f) => !!f.v);
-const arch = (cs.architecture ?? '').trim();
-const work = [...(cs.responsibilities ?? [])];
-const highlights = p.highlights ?? [];
-const pairs = (cs.challenges ?? []).filter((c) => c.challenge && c.solution);
-const description = (p.seo_description || p.summary || p.tagline || title).slice(0, 300);
+const cover = first && !/ cover$/i.test(first.alt ?? '') ? first : (shots[0] ?? null);
+const rest = shots.filter((m) => m.id !== cover?.id).slice(0, 4);
+const description = (p.seo_description || p.summary || p.tagline || p.title).slice(0, 300);
 const ogImage = cover ? absoluteUrl(cover.url, site) : '/images/og.png';
+const url = `${base}/projects/${p.slug}/`;
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: title,
-    headline: p.tagline ?? title,
-    description,
-    url: `${base}/projects/${p.slug}/`,
-    image: absoluteUrl(ogImage, site),
-    dateModified: p.updated_at ?? undefined,
-    keywords: (p.tech ?? []).join(', ') || undefined,
-    author: { '@type': 'Person', name: profile.name, url: `${base}/` },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-      { '@type': 'ListItem', position: 2, name: 'Case studies', item: `${base}/projects/` },
-      { '@type': 'ListItem', position: 3, name: title, item: `${base}/projects/${p.slug}/` },
-    ],
-  },
+  { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, headline: p.tagline ?? p.title, description, url, image: absoluteUrl(ogImage, site), dateModified: p.updated_at ?? undefined, keywords: p.tech.join(', ') || undefined, author: { '@type': 'Person', name: profile.name, url: `${base}/` } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` }, { '@type': 'ListItem', position: 2, name: p.title, item: url }] },
 ];
 ---
-<Base title={p.seo_title || `${title} | ${profile.name}`} description={description} image={ogImage} imageAlt={cover?.alt || title} type="article" jsonLd={jsonLd} noindex={!listed}>
-  <article class="page">
-    <div class="wrap">
-      <header class="cs-head">
-        <p class="crumb"><a href="/projects/">All case studies</a></p>
-        <h1>{title}</h1>
-        {p.tagline && <p class="lead">{p.tagline}</p>}
-        <dl class="cs-facts">{facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
-        {(p.live_url || p.repo_url || (p.links ?? []).length > 0) && (
-          <p class="cs-links">
-            {p.live_url && <a class="btn btn-ink" href={p.live_url} rel="noopener">Visit {hostOf(p.live_url)}</a>}
-            {p.repo_url && <a class="more" href={p.repo_url} rel="noopener">Source code</a>}
-            {(p.links ?? []).map((l) => <a class="more" href={l.url} rel="noopener">{l.label}</a>)}
-          </p>
-        )}
-      </header>
-
-      {p.slug === PLATFORM && <div class="cs-cover"><DotField /></div>}
-      {cover && (
-        <div class="cs-cover">
-          <button type="button" class="zoom" data-lightbox-item data-full={cover.url} data-alt={cover.alt} aria-label={`Enlarge: ${cover.alt || title}`}>
-            <Shot media={cover} eager sizes="(min-width: 1240px) 1180px, 100vw" />
-          </button>
+{next ? (
+  <Base title={p.seo_title || `${p.title} | ${profile.name}`} description={description} image={ogImage} imageAlt={cover?.alt || p.title} type="article" jsonLd={jsonLd}>
+    <article class="case">
+      <header>
+        <div class="wrap">
+          <p><a href="/#work">All work</a></p>
+          <h1>{p.title}</h1>
+          <p class="lead">{p.tagline}</p>
+          <p class="facts">{p.role}, {yearsLabel(p).replace(' – ', ' to ').replace('Present', 'now')}.{p.live_url && <> <a href={p.live_url} rel="noopener">Visit {hostOf(p.live_url)}</a></>}</p>
         </div>
-      )}
-
-      <div class="cs-body">
+      </header>
+      {cover && <div class="wrap cover"><a href={cover.url}><Shot media={cover} eager sizes="(min-width: 1240px) 1160px, 100vw" /></a></div>}
+      {p.slug === CASES.agents && <div class="logs"><div class="wrap chart"><AgentLog /></div></div>}
+      <div class="wrap body">
         {cs.overview && <section><h2>What it is</h2><p>{cs.overview}</p></section>}
         {cs.problem && <section><h2>What was wrong</h2><p>{cs.problem}</p></section>}
-        {(cs.role || work.length > 0) && (
-          <section><h2>What I did</h2>{cs.role && <p>{cs.role}</p>}{work.length > 0 && <ul class="cs-list">{work.map((r) => <li>{r}</li>)}</ul>}</section>
-        )}
-        {(cs.results ?? []).length > 0 && <section><h2>What changed</h2><ul class="cs-list">{cs.results!.map((r) => <li>{r}</li>)}</ul></section>}
-        {pairs.length > 0 && <section><h2>The hard parts</h2>{pairs.map((c) => <div class="pair"><p>{c.challenge}</p><p>{c.solution}</p></div>)}</section>}
-        {(cs.features ?? highlights).length > 0 && <section><h2>What's inside</h2><ul class="cs-list">{(cs.features ?? highlights).map((f) => <li>{f}</li>)}</ul></section>}
-        {arch && <section><h2>How it fits together</h2><pre class="cs-arch">{arch}</pre></section>}
-        {(p.tech ?? []).length > 0 && <section><h2>Built with</h2><p>{p.tech.join(', ')}.</p></section>}
+        {(cs.role || cs.responsibilities?.length) && <section><h2>What I did</h2>{cs.role && <p>{cs.role}</p>}<ul>{cs.responsibilities?.map((r) => <li>{r}</li>)}</ul></section>}
+        {!!cs.challenges?.length && <section><h2>The hard parts</h2>{cs.challenges.map((c) => <div class="hard"><p>{c.challenge}</p><p>{c.solution}</p></div>)}</section>}
+        {!!cs.results?.length && <section><h2>Where it stands</h2><ul>{cs.results.map((r) => <li>{r}</li>)}</ul></section>}
+        {!!p.tech.length && <section><h2>Built with</h2><p>{p.tech.join(', ')}.</p></section>}
         {cs.notes && <section><h2>Good to know</h2><p>{cs.notes}</p></section>}
       </div>
-
-      {rest.length > 0 && (
-        <div class="cs-gallery">
-          {rest.map((m) => (
-            <button type="button" class="zoom" data-lightbox-item data-full={m.url} data-alt={m.alt} aria-label={`Enlarge: ${m.alt || title}`}>
-              <Shot media={m} sizes="(min-width: 900px) 580px, 100vw" />
-            </button>
-          ))}
+      {rest.length > 0 && <div class="wrap shots">{rest.map((m) => <a href={m.url}><Shot media={m} sizes="(min-width: 900px) 570px, 100vw" /></a>)}</div>}
+      <div class="after">
+        <div class="wrap">
+          <p>Next: <a href={`/projects/${next.slug}/`}>{next.title}</a></p>
+          <a class="btn btn-ink" href="/#contact">Tell me what you need</a>
         </div>
-      )}
-
-      <div class="cs-end">
-        <p>Next: <a class="more" href={`/projects/${next.slug}/`}>{cleanTitle(next)}</a></p>
-        <a class="btn btn-ink" href="/#contact">Email me about something similar</a>
       </div>
-    </div>
-  </article>
-
-  <dialog id="lightbox" class="lightbox" aria-label="Image viewer">
-    <div class="lb-bar"><span data-lb-counter></span><button class="lb-btn" type="button" data-lb-close>Close</button></div>
-    <div class="lb-stage">
-      <button class="lb-btn" type="button" data-lb-prev>Previous</button>
-      <img data-lb-img alt="" />
-      <button class="lb-btn" type="button" data-lb-next>Next</button>
-    </div>
-    <p data-lb-caption></p>
-  </dialog>
-  <script>
-    import { initLightbox } from '../../scripts/lightbox';
-    initLightbox();
-  </script>
-</Base>
+    </article>
+  </Base>
+) : (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <title>Moved | {profile.name}</title>
+      <meta name="robots" content="noindex" />
+      <link rel="canonical" href={`${base}/`} />
+      <meta http-equiv="refresh" content={`0;url=${p.slug === 'builderization' ? 'https://builderization.com/' : '/#work'}`} />
+    </head>
+    <body><p>This page has moved. <a href="/#work">See my work</a>.</p></body>
+  </html>
+)}

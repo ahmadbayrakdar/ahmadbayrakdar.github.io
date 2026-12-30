@@ -3,14 +3,12 @@ import type { Profile } from '../lib/types';
 interface Props { profile: Profile }
 const { profile } = Astro.props;
 ---
-<footer class="site-footer">
-  <div class="wrap footer-row">
-    <p>© {new Date().getFullYear()} {profile.name}, Cairo, Egypt</p>
+<footer class="bottom">
+  <div class="wrap">
+    <p>© {new Date().getFullYear()} {profile.name}, Cairo</p>
     <nav aria-label="Footer">
-      <a href="/projects/">All case studies</a>
       {profile.linkedin && <a href={profile.linkedin} rel="noopener">LinkedIn</a>}
       {profile.github && <a href={profile.github} rel="noopener">GitHub</a>}
-      {profile.youtube && <a href={profile.youtube} rel="noopener">YouTube</a>}
       <a href="https://builderization.com/" rel="noopener">Builderization, my studio</a>
     </nav>
   </div>

@@ -1,0 +1,68 @@
+---
+import log from '../data/agent-log.json';
+const C = 20, G = 3, L = 58, T = 22;
+const x = (h: number) => L + h * (C + G);
+const y = (d: number) => T + d * (C + G);
+const day = (d: number) => `${11 + d} Dec`;
+const level = (n: number) => (n === 0 ? 0 : n < 60 ? 1 : n < 110 ? 2 : 3);
+const flagged = new Set(log.flags.map((f) => `${f.d}-${f.h}`));
+const shapes: Record<string, string> = { r0: '', r1: '', r2: '', r3: '', flag: '' };
+log.runs.forEach((row, d) => row.forEach((v, h) => {
+  shapes[flagged.has(`${d}-${h}`) ? 'flag' : `r${level(v)}`] += `M${x(h)} ${y(d)}h${C}v${C}h-${C}z`;
+}));
+const W = L + 24 * (C + G), H = T + log.runs.length * (C + G);
+const n = (v: number) => v.toLocaleString('en-US');
+---
+<figure class="log" id="log-chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Hour by hour chart, 11 to 29 December 2026: ${n(log.totals.runs)} jobs started, ${log.totals.failed} failed, ${log.totals.flags} problems raised for a person.`}>
+    {[0, 6, 12, 18].map((h) => <text x={x(h)} y={13}>{String(h).padStart(2, '0')}:00</text>)}
+    {log.runs.map((_, d) => d % 3 === 0 && <text x={0} y={y(d) + 15}>{day(d)}</text>)}
+    {Object.entries(shapes).map(([k, d]) => <path class={k} d={d} />)}
+    <rect id="log-cursor" x={x(6)} y={y(1)} width={C} height={C} />
+  </svg>
+  <figcaption>
+    <ul class="key">
+      <li><i class="k1"></i><i class="k2"></i><i class="k3"></i> more jobs</li>
+      <li><i class="kf"></i> raised a problem</li>
+      <li><i class="k0"></i> nothing ran</li>
+    </ul>
+    <p id="log-read">12 December, 06:00. {log.runs[1]![6]} jobs started. The disk was nearly full, and it was cleared 73 minutes later.</p>
+    <p class="jump">
+      <button type="button" data-go="1-6">The full disk</button>
+      <button type="button" data-go="11-10">The worst hour</button>
+      <button type="button" data-go="2-3">A busy night</button>
+    </p>
+  </figcaption>
+</figure>
+<script>
+  import log from '../data/agent-log.json';
+  const root = document.getElementById('log-chart')!;
+  const svg = root.querySelector('svg')!;
+  // Same grid as the drawing above.
+  const LEFT = 58, TOP = 22, STEP = 23;
+  const read = document.getElementById('log-read')!;
+  const cur = document.getElementById('log-cursor')!;
+  const span = (m: number | null) => (m === null ? 'It is still open' : `It was cleared ${m < 120 ? `${m} minutes` : `${Math.round(m / 60)} hours`} later`);
+  const show = (d: number, h: number) => {
+    if (log.runs[d]?.[h] === undefined) return;
+    cur.setAttribute('x', String(LEFT + h * STEP));
+    cur.setAttribute('y', String(TOP + d * STEP));
+    const runs = log.runs[d]![h]!, bad = log.failed[d]![h]!;
+    const flags = log.flags.filter((f) => f.d === d && f.h === h);
+    const main = runs ? `${runs} jobs started${bad ? `, ${bad} failed` : ''}.` : 'Nothing ran.';
+    const f = flags[0];
+    const more = !f ? '' : flags.length > 1 ? ` ${flags.length} problems were raised, the first because ${f.why}.` : ` A problem was raised because ${f.why}. ${span(f.mins)}.`;
+    read.textContent = `${11 + d} December, ${String(h).padStart(2, '0')}:00. ${main}${more}`;
+  };
+  const at = (e: MouseEvent) => {
+    const m = svg.getScreenCTM();
+    if (!m || !svg.contains(e.target as Node)) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    show(Math.floor((p.y - TOP) / STEP), Math.floor((p.x - LEFT) / STEP));
+  };
+  root.addEventListener('pointermove', at);
+  root.addEventListener('click', (e) => {
+    const go = (e.target as HTMLElement).closest<HTMLElement>('[data-go]')?.dataset.go;
+    if (go) { const [d, h] = go.split('-').map(Number); show(d!, h!); read.setAttribute('role', 'status'); } else at(e);
+  });
+</script>
