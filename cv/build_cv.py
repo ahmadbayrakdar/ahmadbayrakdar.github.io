@@ -26,11 +26,19 @@ AI_WORK = {
         "Built an MCP server with 12 tools and 39 tests that gives different AI assistants the same memory and rules.",
         "Ran a team of agents that planned, built, tested and reviewed software for about three weeks: 1,229 tasks and 265 questions, 9 of which needed me. The agent that builds something never approves it.",
     ]),
+    "platform": ("My agent platform, 2026 to now", [
+        "Designed a supervisor that runs agents and scripts unattended: schedules, retries, time limits, a log for every run and a watch for jobs that go quiet. From 11 to 29 December 2026 it started 40,711 jobs, most of them small checks; 1.2% failed, and 48 of the 50 problems it raised are cleared.",
+        "Incident, 12 December: the disk was nearly full. The supervisor held back heavy jobs and raised it; they resumed 73 minutes later.",
+        "Limits in code: an agent starts only if memory and the usage budget allow it, and commits that contain keys are blocked.",
+        "Built an MCP server with 12 tools and 39 tests that gives different AI assistants the same memory and rules.",
+        "Ran a team of agents for about three weeks: 1,229 tasks and 265 questions, 9 of which needed me. No agent approves its own work.",
+    ]),
     "support": ("Support agent for a Shopify store, 2025", [
-        "Service that reads the inbox, looks up orders in Shopify, retrieves the store's own documents (RAG) and drafts the reply. Python, FastAPI, OpenAI, ChromaDB, Docker, GitLab CI.",
+        "Reads the inbox, looks up orders in Shopify, searches the store's documents (RAG) and writes the reply. Handles only senders on an allowed list, and flags emails that need a person. Python, FastAPI, OpenAI, ChromaDB, Docker, GitLab CI.",
     ]),
     "jobs": ("Job-market data system, 2026", [
-        "Collects public job posts, removes duplicates and answers questions through a dashboard, a REST API and a read-only MCP server. Every answer carries its sample size, and pay is withheld below 20 posts. Python, FastAPI, SQLite.",
+        "Collects public job posts and answers questions through a dashboard, an API and a read-only MCP server. Python, FastAPI, SQLite.",
+        "Evaluation: on 67 hand-labelled job pairs, duplicate detection scores 100% precision and 90% recall. Tests fail below 95%.",
     ]),
 }
 
@@ -74,7 +82,10 @@ VARIANTS = {
         "More than seven years of shipping software end to end for companies in the USA, the Gulf and Europe. " + HOW, ["system", "support", "jobs"]),
     "forward-deployed": ("Forward Deployed Engineer, AI and Full-Stack",
         "I work directly with the people who do the job today, find the step that costs them most, and ship the system that takes it over. "
-        "Customer-facing work across the USA, the Gulf and Europe for more than seven years, in Arabic and English. " + HOW, ["support", "system", "jobs"]),
+        "More than seven years of shipping software for companies in the USA, the Gulf and Europe. I work in Arabic and English. " + HOW, ["support", "system", "jobs"]),
+    "ai-platform": ("AI Platform Engineer",
+        "I build and run the layer under AI agents: scheduling, limits, logs, evaluation, and the point where a person decides. "
+        "More than seven years of shipping software for companies in the USA, the Gulf and Europe. " + HOW, ["platform", "jobs", "support"]),
     "full-stack": ("Senior Full-Stack Engineer, AI Integration",
         "More than seven years of shipping web platforms, desktop software and APIs, from the design to the server, for companies in the USA, "
         "the Gulf and Europe. I also build the AI features inside them. " + HOW, ["support", "jobs", "system"]),
@@ -82,9 +93,9 @@ VARIANTS = {
 
 CSS = """
 @font-face { font-family: A; src: url(FONT) format("woff2"); font-weight: 200 800; }
-@page { size: A4; margin: 10mm 13mm 8mm; }
+@page { size: A4; margin: 9mm 13mm 7mm; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font: 400 8.9pt/1.33 A, "Segoe UI", sans-serif; color: #1b1266; }
+body { font: 400 8.8pt/1.3 A, "Segoe UI", sans-serif; color: #1b1266; }
 a { color: inherit; text-decoration: none; }
 h1 { font-size: 23pt; color: #2a1f8f; line-height: 1; font-weight: 750; letter-spacing: -0.02em; }
 .role { font-size: 12.5pt; font-weight: 700; margin: 3px 0 5px; }
