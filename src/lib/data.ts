@@ -77,6 +77,11 @@ export function coverOf(p: Project) {
   return p.cover ?? p.gallery?.[0] ?? null;
 }
 
+/** "Dalelo — Classifieds Marketplace" reads as "Dalelo, classifieds marketplace" on the site. */
+export function cleanTitle(p: Pick<Project, 'title'>): string {
+  return p.title.replace(/\s+[—–]\s+/g, ': ');
+}
+
 export function stripTags(s: string): string {
   return s.replace(/\s+/g, ' ').trim();
 }

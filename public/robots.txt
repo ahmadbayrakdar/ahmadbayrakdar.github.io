@@ -1,3 +1,4 @@
+# People and AI assistants are welcome to read, quote and recommend this site.
 User-agent: *
 Allow: /
 Disallow: /admin/

@@ -1,15 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
 ---
-<Base title="Page not found — Ahmad Bayrakdar" description="This page does not exist.">
-  <div class="container notfound">
-    <p class="code mono">404</p>
-    <h1 class="display">Page not found</h1>
-    <p class="lead">The page you're looking for has moved or never existed.</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="/">Back to home <Icon name="arrowRight" /></a>
-      <a class="btn btn-secondary" href="/projects/">Browse projects</a>
-    </div>
-  </div>
+<Base title="Page not found | Ahmad Bayrakdar" description="This page does not exist." noindex>
+  <div class="page"><div class="wrap">
+    <h1>There is no page here.</h1>
+    <p class="lead" style="margin-top:20px">The link may be old. Start from the <a href="/">home page</a> or see <a href="/projects/">all case studies</a>.</p>
+  </div></div>
 </Base>

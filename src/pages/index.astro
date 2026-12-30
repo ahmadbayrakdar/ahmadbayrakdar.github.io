@@ -1,85 +1,184 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import FeaturedCard from '../components/FeaturedCard.astro';
-import ExpertiseSection from '../components/ExpertiseSection.astro';
-import ExperienceSection from '../components/ExperienceSection.astro';
-import ProjectsExplorer from '../components/ProjectsExplorer.astro';
-import AboutSection from '../components/AboutSection.astro';
+import Bench from '../components/Bench.astro';
+import DotField from '../components/DotField.astro';
+import Shot from '../components/Shot.astro';
 import ContactSection from '../components/ContactSection.astro';
-import { getProfile, getProjects } from '../lib/data';
+import { getProfile, getProjects, coverOf } from '../lib/data';
+import { period } from '../lib/format';
+import { CLIENT_SITES, DESCRIPTION, PLATFORM, PROJECTS_FOR_HIRE, ROLES, TITLE } from '../data/home';
 
 const profile = await getProfile();
 const projects = await getProjects();
-const featured = projects.filter((p) => !!p.featured);
-const others = projects.filter((p) => !p.featured);
-
-// Section numbering follows whichever sections actually render.
-let n = 0;
-const next = () => String(++n).padStart(2, '0');
-const nWork = featured.length ? next() : '';
-const nExpertise = profile.expertise?.length ? next() : '';
-const nExperience = profile.experience?.length || profile.education?.length ? next() : '';
-const nProjects = others.length ? next() : '';
-const nAbout = profile.about?.length ? next() : '';
-const nContact = next();
+const bySlug = new Map(projects.map((p) => [p.slug, p]));
+const cover = (slug: string) => {
+  const p = bySlug.get(slug);
+  return p ? coverOf(p) : null;
+};
+const lab = bySlug.get('smart-lab')?.gallery ?? [];
+const clients = CLIENT_SITES.map((s) => bySlug.get(s)).filter((p) => !!p);
 
 const site = Astro.site!.toString().replace(/\/$/, '');
-const description = `${profile.positioning}. ${profile.intro}`.slice(0, 300);
-const sameAs = [profile.github, profile.linkedin, profile.youtube].filter(Boolean);
-const jsonLd: Record<string, unknown>[] = [
+const jsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: profile.name,
-    jobTitle: profile.positioning,
-    description: profile.intro,
-    url: `${site}/`,
-    image: `${site}/images/ahmadbayrakdar.jpg`,
-    email: profile.email ? `mailto:${profile.email}` : undefined,
-    address: profile.location ? { '@type': 'PostalAddress', addressCountry: profile.location } : undefined,
-    sameAs,
+    '@type': 'ProfilePage',
+    mainEntity: {
+      '@type': 'Person',
+      name: profile.name,
+      jobTitle: 'AI Product Engineer',
+      description: DESCRIPTION,
+      url: `${site}/`,
+      image: `${site}/images/ahmadbayrakdar.jpg`,
+      email: `mailto:${profile.email}`,
+      address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+      knowsLanguage: ['ar', 'en'],
+      knowsAbout: ['AI agents', 'LLM evaluation', 'Model Context Protocol', 'Retrieval-augmented generation', 'Python', 'TypeScript', 'React', 'Node.js', 'Product design'],
+      alumniOf: 'International University for Science and Technology, Damascus',
+      worksFor: { '@type': 'Organization', name: 'Growger' },
+      sameAs: [profile.github, profile.linkedin, profile.youtube].filter(Boolean),
+    },
   },
 ];
 ---
-<Base
-  title={`${profile.name} — ${profile.positioning}`}
-  description={description}
-  image="/images/ahmadbayrakdar.jpg"
-  imageAlt={`Portrait of ${profile.name}`}
-  jsonLd={jsonLd}
->
-  <Hero profile={profile} projects={projects} />
+<Base title={TITLE} description={DESCRIPTION} image="/images/og.png" imageAlt="Ahmad Bayrakdar, AI Product Engineer" jsonLd={jsonLd} onMat>
+  <section class="mat hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">I build AI agents, and the checks that keep them honest.</h1>
+        <p class="lead">
+          I'm Ahmad, an AI product engineer in Egypt with 7+ years of shipped software. I take a product from idea to
+          launch: design, full-stack code, agents, testing and deployment.
+        </p>
+        <div class="actions">
+          <a class="btn btn-mark" href="#contact">Email me about a role or project</a>
+          {profile.resume_url && <a class="btn btn-line" href={profile.resume_url}>Read my CV</a>}
+        </div>
+        <p class="hero-note">Remote worldwide, open to relocation.</p>
+      </div>
+      <Bench />
+    </div>
+  </section>
 
-  {featured.length > 0 && (
-    <section id="work" class="section" aria-labelledby="work-title">
-      <div class="container">
-        <header class="section-head" data-reveal>
-          <p class="eyebrow"><b>{nWork}</b> / Selected work</p>
-          <h2 id="work-title">Products and sites I've shipped end to end</h2>
-        </header>
-        <div class="work-list">
-          {featured.map((p, i) => <FeaturedCard project={p} index={i} />)}
+  <section class="band" aria-labelledby="platform-title">
+    <div class="wrap platform">
+      <div class="platform-copy">
+        <h2 id="platform-title">I ran a software team made of agents for four weeks.</h2>
+        <p>
+          I designed a platform where AI agents plan, build, test and review work, and built it with Claude Code. No task
+          counts as done because an agent says so. It needs evidence: a browser test, a measurement, a second reviewer.
+        </p>
+        <p>
+          When an agent gets stuck it asks a supervisor agent first. Only real decisions reach a person. I switched it off in
+          December 2026 with its full log intact, and use what it taught me on every project.
+        </p>
+        <p><a class="more" href={`/projects/${PLATFORM}/`}>How the platform works</a></p>
+      </div>
+      <DotField />
+    </div>
+  </section>
+
+  <section id="work" class="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <h2 id="work-title">Work people use</h2>
+
+      <article class="job job-wide">
+        <a class="job-pic" href="/projects/dalelo/" tabindex="-1" aria-hidden="true"><Shot media={cover('dalelo')} alt="" sizes="(min-width: 1240px) 1180px, 100vw" /></a>
+        <div class="job-text">
+          <h3><a href="/projects/dalelo/">Dalelo, an Arabic-first marketplace</a></h3>
+          <div>
+            <p>Tens of thousands of property and vehicle listings, on the web and in mobile apps, built on code many people had touched before me.</p>
+            <p>I closed SQL injection, access-control and payment holes, built the API behind the mobile apps, brought Google Maps costs under control and shipped a full redesign in eight tested stages.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="job job-lab">
+        <div class="job-text">
+          <h3><a href="/projects/smart-lab/">Smart Lab, the system 20+ medical labs run on</a></h3>
+          <p>Reception needed too many clicks, and staff typed analyzer results by hand.</p>
+          <p>I redesigned the whole workflow in Figma, led the rebuild and connected the analyzers, so results go straight into the patient file. It works in Arabic, English and Turkish.</p>
+        </div>
+        <a class="lab-pics" href="/projects/smart-lab/" tabindex="-1" aria-hidden="true">
+          <Shot media={lab[2]} alt="" sizes="(min-width: 900px) 600px, 90vw" />
+          <Shot media={lab[0]} alt="" sizes="(min-width: 900px) 480px, 80vw" />
+        </a>
+      </article>
+
+      <article class="job job-mail">
+        <div class="mail-flow" role="img" aria-label="Example: a customer asks where order 1042 is. The agent finds the order in Shopify and the delivery rules in the store documents, then drafts a reply for the team.">
+          <div class="slip"><b>Customer email</b><p>Hi, where is my order #1042? It should be here by now.</p></div>
+          <div class="lookups">
+            <div class="slip"><b>Shopify</b><p>#1042 shipped Monday</p></div>
+            <div class="slip"><b>Store documents</b><p>Delivery takes 3 to 5 days</p></div>
+          </div>
+          <div class="slip slip-draft"><b>Draft for the team</b><p>Your order left on Monday. Delivery takes 3 to 5 days, so it should reach you this week.</p></div>
+          <p class="fine">Made-up example. The client's data is private.</p>
+        </div>
+        <div class="job-text">
+          <h3><a href="/projects/ai-email-support-agent/">A support agent that looks things up before it answers</a></h3>
+          <p>A Shopify brand answered every customer email by hand.</p>
+          <p>The agent reads the inbox, finds the order and the store's own rules, and drafts a reply based on them. Built with Python, FastAPI, OpenAI and ChromaDB.</p>
+        </div>
+      </article>
+
+      <article class="job job-shrub">
+        <div class="job-text">
+          <h3><a href="/projects/shrubhub/">ShrubHub, 3D garden design sold online</a></h3>
+          <p>Three years on the product team of a US company: shop, design orders, and portals for customers, designers and installers. I also automated calls and email with AI.</p>
+        </div>
+        <a class="job-pic" href="/projects/shrubhub/" tabindex="-1" aria-hidden="true"><Shot media={cover('shrubhub')} alt="" sizes="(min-width: 900px) 700px, 100vw" /></a>
+      </article>
+
+      <div class="clients">
+        <h3><a href="/projects/monetizerengine-websites/">30+ websites for local businesses in the USA</a></h3>
+        <ul>
+          {clients.map((p) => (
+            <li><a href={p.live_url ?? `/projects/${p.slug}/`} rel="noopener"><Shot media={coverOf(p)} alt="" sizes="(min-width: 900px) 380px, 50vw" /><span>{p.title}</span></a></li>
+          ))}
+        </ul>
+      </div>
+      <p class="after-work"><a class="more" href="/projects/">See all case studies</a></p>
+    </div>
+  </section>
+
+  <section id="hire" class="band" aria-labelledby="hire-title">
+    <div class="wrap">
+      <h2 id="hire-title">Two ways to work with me</h2>
+      <div class="hire-grid">
+        <div>
+          <h3>On your team</h3>
+          <dl>{ROLES.map((r) => <div><dt>{r.name}</dt><dd>{r.text}</dd></div>)}</dl>
+        </div>
+        <div>
+          <h3>On one project</h3>
+          <dl>{PROJECTS_FOR_HIRE.map((r) => <div><dt>{r.name}</dt><dd>{r.text}</dd></div>)}</dl>
+          <p class="hire-how">You get a fixed price in writing before I start, and a documented handover at the end.</p>
         </div>
       </div>
-    </section>
-  )}
+    </div>
+  </section>
 
-  <ExpertiseSection profile={profile} projects={projects} num={nExpertise} />
-  <ExperienceSection profile={profile} projects={projects} num={nExperience} />
-
-  {others.length > 0 && (
-    <section id="projects" class="section" aria-labelledby="projects-title">
-      <div class="container">
-        <header class="section-head" data-reveal>
-          <p class="eyebrow"><b>{nProjects}</b> / More projects</p>
-          <h2 id="projects-title">Everything else I've built</h2>
-        </header>
-        <ProjectsExplorer projects={others} limit={9} label="more projects" />
+  <section id="experience" class="about" aria-labelledby="about-title">
+    <div class="wrap about-grid">
+      <div class="about-person">
+        <img src="/images/ahmadbayrakdar-720.webp" srcset="/images/ahmadbayrakdar-480.webp 480w, /images/ahmadbayrakdar-720.webp 720w" sizes="(min-width: 900px) 380px, 70vw" width="720" height="960" alt="Ahmad Bayrakdar" loading="lazy" decoding="async" />
+        <p>I studied computer engineering in Damascus and live in Egypt. I design in Figma, write the code, run the servers, and work in Arabic and English.</p>
       </div>
-    </section>
-  )}
+      <div>
+        <h2 id="about-title">Seven years, start to finish</h2>
+        <ol class="xp">
+          {(profile.experience ?? []).map((e) => (
+            <li>
+              <div class="xp-head"><h3>{e.role}, {e.company}</h3><p>{period(e.start, e.end || null).replace(' — ', ' to ').replace('Present', 'now')}</p></div>
+              <p>{e.bullets?.[0]}</p>
+            </li>
+          ))}
+        </ol>
+        {profile.resume_url && <p><a class="more" href={profile.resume_url}>Full history in my CV (PDF)</a></p>}
+      </div>
+    </div>
+  </section>
 
-  <AboutSection profile={profile} num={nAbout} />
-  <ContactSection profile={profile} num={nContact} />
+  <ContactSection profile={profile} />
 </Base>

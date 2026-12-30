@@ -1,5 +1,7 @@
 # Design brief — ahmadbayrakdar.github.io
 
+> Superseded for the public pages on 2026-12-30 by docs/inspiration.md (the "test bench" design, src/styles/site.css). Still valid for /admin/.
+
 Audience: technical recruiters and engineering managers deciding in < 60 s whether to interview Ahmad for
 Senior Full-Stack / Frontend / Product Engineer roles (remote, international). Every screen must answer:
 *what does he build, how good is it, what exactly did he do, how do I contact him.*

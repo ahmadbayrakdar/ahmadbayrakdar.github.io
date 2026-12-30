@@ -1,11 +1,11 @@
 """Build Ahmad Bayrakdar's CV as A4 PDFs: one master version plus role-tuned variants.
 
     C:/Ahmad/brain-data/envs/media/Scripts/python.exe -I cv/build_cv.py
-Outputs cv/out/Ahmad-Bayrakdar-CV-<variant>.pdf (git-ignored) and copies the master to
+Outputs cv/out/Ahmad-Bayrakdar-CV-<variant>.pdf (git-ignored) and, with --publish, copies the master to
 public/Ahmad-Bayrakdar-CV.pdf for the portfolio site. Every fact here is verified (CV v6, LinkedIn,
 live sites, repositories); variants only change emphasis and order, never the facts.
 """
-import html, os, shutil
+import html, os, shutil, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,13 +19,16 @@ CONTACT = [
     ("LinkedIn", "linkedin.com/in/ahmadbayrakdar", "https://www.linkedin.com/in/ahmadbayrakdar/"),
     ("GitHub", "github.com/ahmadbayrakdar", "https://github.com/ahmadbayrakdar"),
 ]
-AVAILABILITY = "On-site in Damascus · hybrid · remote"
+AVAILABILITY = "Egypt (Cairo) · remote worldwide · open to relocation"
 
 SKILLS = {
     "frontend": ("Frontend", "JavaScript, TypeScript, React, Next.js, Vue.js, Angular, Astro, Tailwind CSS, HTML5/CSS3, Arabic RTL & i18n"),
     "backend": ("Backend", "PHP 8, Laravel, Node.js, Express, NestJS, Fastify, Python, FastAPI, REST APIs, WebSockets"),
     "data": ("Data", "MySQL/MariaDB, PostgreSQL, SQLite, MongoDB, Redis, Prisma, Drizzle, Sequelize, TypeORM"),
     "ai": ("AI", "OpenAI, Gemini and Claude APIs, RAG (ChromaDB), agent pipelines with review gates, Claude Code"),
+    "agents": ("AI & agents", "Multi-agent systems, MCP servers, LLM integration (Claude, OpenAI, Gemini), tool calling, structured output, RAG (ChromaDB, SQLite FTS5/BM25), prompt and context engineering, Claude Code, Codex"),
+    "reliability": ("AI reliability", "Evals (LLM-as-judge, acceptance gates), Playwright end-to-end checks, guardrails, human approval steps, audit logs, retries and model fallback, cost and usage tracking"),
+    "product": ("Product & creative", "Figma, UI/UX, design systems, written specs, technical SEO, Photoshop, Illustrator, automated video (ffmpeg), 3D (Blender)"),
     "devops": ("DevOps", "Linux, nginx, systemd, Docker, GitLab CI, GitHub Actions, AWS, DigitalOcean, Vercel"),
     "design": ("Design", "Figma, UI/UX design, design systems, Adobe XD, Photoshop, Illustrator"),
     "apps": ("Desktop & mobile", "Electron, Expo (React Native)"),
@@ -75,6 +78,17 @@ EXPERIENCE = {
         stack="PHP, WordPress, MySQL, JavaScript"),
 }
 
+# Proven in C:/Ahmad/brain on 2026-12-30 (Workshop DB, call ledger, code). The orchestrator ran 20 Nov - 13 Dec 2026.
+AI_WORK = {
+    "orchestrator": ("Multi-agent platform", "Designed and built, with Claude Code, a system where AI agents plan, build, test and review software work: dependency graph, leases, retries and an escalation path to a human. It completed 1,200+ tasks in its first four weeks (Nov–Dec 2026); of 265 escalations, 9 needed a person."),
+    "quality": ("Evals and quality gates", "Agent work counts as done only with evidence: Playwright flows, accessibility and performance checks, and an independent LLM reviewer. The checks themselves are tested by breaking the page on purpose."),
+    "llm": ("LLM layer and MCP server", "One Python layer over Claude, OpenAI Codex and Gemini with structured output, fallback, budgets and a call log (36,000+ calls, Oct–Dec 2026), plus an MCP server with 12 tools that gives coding agents shared knowledge and rules."),
+    "guardrails": ("Agent guardrails", "Policy checks before an agent acts (file scope, secrets, deletes, deploys), secret scanning on every commit, a kill switch, human approvals and an audit trail."),
+    "support": ("AI email support agent", "FastAPI service for a Shopify brand: IMAP inbox, RAG over store documents (ChromaDB), Shopify lookups and OpenAI-drafted replies; Docker + GitLab CI."),
+    "calls": ("Call and email automation", "Voice-based AI call automation and email automation at ShrubHub with the OpenAI and Gmail APIs."),
+    "video": ("Agentic video pipeline", "Ahaloop: agents write, render and review short videos, with a review gate on every asset and publishing to YouTube, TikTok, Instagram and Facebook."),
+}
+
 PROJECTS = {
     "marhaba": ("Marhaba Syria", "Classifieds marketplace platform (in development): Next.js 15 + PostgreSQL with row-level security, BullMQ jobs, Typesense search, OTP sign-in, admin MFA and moderation; 3 apps, 10 packages, 137 migrations."),
     "builderization": ("Builderization", "My studio's bilingual EN/AR site (TanStack Start, React 19, Tailwind) with an SVG illustration system, a lead API and push-to-deploy via GitLab CI to a VPS I run. builderization.com"),
@@ -100,6 +114,38 @@ BASE_SUMMARY = ("Full-stack engineer with 7+ years of shipping production web pl
                 "Gemini, Claude) into products.")
 
 VARIANTS = {
+    "ai-product-engineer": dict(title="AI Product Engineer · AI Agents & Automation · Full-Stack",
+        summary=("I take products from idea to launch by directing AI agents and owning the result: product thinking, "
+                 "design, full-stack engineering, testing and deployment. 7+ years of shipping software for companies in "
+                 "the USA, UAE, Saudi Arabia and Germany, now focused on the hard part of AI: making agents reliable "
+                 "enough for real work, with evals, guardrails and human review."),
+        lead=["orchestrator", "quality", "llm", "support"],
+        skills=["agents", "reliability", "frontend", "backend", "data", "devops", "product"],
+        projects=["ahaloop", "builderization", "marhaba", "portfolio"]),
+    "applied-ai-engineer": dict(title="Applied AI Engineer · LLM Agents, Evals & MCP",
+        summary=("Applied AI engineer who builds LLM features and agent systems that hold up in real use: orchestration, "
+                 "retrieval, structured output, evals, guardrails, fallback and cost control. 7+ years of full-stack "
+                 "engineering underneath (Python/FastAPI, Node.js, TypeScript, React, PHP/Laravel), so I own the whole "
+                 "path from prompt to production."),
+        lead=["orchestrator", "llm", "quality", "guardrails", "support"],
+        skills=["agents", "reliability", "backend", "data", "frontend", "devops"],
+        projects=["chat", "metadata", "ahaloop", "portfolio"]),
+    "forward-deployed-engineer": dict(title="Forward Deployed Engineer · AI Agents & Full-Stack",
+        summary=("Engineer who works directly with clients, finds the real problem and ships the system that solves it. "
+                 "I have rebuilt a lab system used by 20+ laboratories, delivered 30+ websites for US businesses, and "
+                 "built AI agents for support, calls and email. 7+ years across the USA, Gulf and Europe; Arabic "
+                 "(native) and English."),
+        lead=["support", "calls", "orchestrator", "quality"],
+        skills=["agents", "reliability", "backend", "frontend", "data", "devops", "product"],
+        projects=["chat", "otp", "builderization", "marhaba"]),
+    "ai-automation-engineer": dict(title="AI Automation Engineer · Agents, Integrations & Workflows",
+        summary=("I turn repeated manual work into AI automations that run every day and can be trusted: support inboxes, "
+                 "calls, email, content, metadata and publishing. I build the integrations, the agents and the checks "
+                 "around them, and I run the servers. 7+ years of full-stack engineering for companies in the USA, "
+                 "Gulf and Europe."),
+        lead=["support", "calls", "video", "llm", "quality"],
+        skills=["agents", "reliability", "backend", "devops", "frontend", "data", "product"],
+        projects=["metadata", "otp", "chat", "portfolio"]),
     "fullstack": dict(title="Senior Full-Stack Developer · AI Integration & Agents", summary=BASE_SUMMARY,
                       skills=["frontend", "backend", "data", "ai", "devops", "design", "apps"],
                       projects=["marhaba", "builderization", "ahaloop", "emailagent", "portfolio"]),
@@ -210,11 +256,14 @@ def render(v):
                     f'<ul>{lis}</ul><div class="stack">{esc(j["stack"])}</div></div>')
     projs = "".join(f'<div class="proj"><b>{esc(PROJECTS[k][0])}</b> — {esc(PROJECTS[k][1])}</div>' for k in v["projects"])
     deg, school, years, note = EDUCATION
+    lead = "".join(f'<li><b>{esc(AI_WORK[k][0])}.</b> {esc(AI_WORK[k][1])}</li>' for k in v.get("lead", []))
+    lead = f'<section><h2>Selected AI work</h2><ul>{lead}</ul></section>' if lead else ""
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ahmad Bayrakdar — CV</title>
 <style>{CSS}</style></head><body>
 <header><h1>Ahmad Bayrakdar</h1><div class="role">{esc(v["title"])}</div>
-<div class="contact">{c}<span><b>Availability</b> {esc(AVAILABILITY)}</span></div></header>
+<div class="contact">{c}<span><b>Location</b> {esc(AVAILABILITY)}</span></div></header>
 <section><h2>Profile</h2><p>{esc(v["summary"])}</p></section>
+{lead}
 <section><h2>Skills</h2><dl class="skills">{skills}</dl></section>
 <section><h2>Experience</h2>{"".join(jobs)}</section>
 <section><h2>Selected projects</h2>{projs}</section>
@@ -234,5 +283,6 @@ if __name__ == "__main__":
             pg.pdf(path=dest, format="A4", print_background=True, prefer_css_page_size=True)
             print(name, os.path.getsize(dest))
         b.close()
-    shutil.copy2(os.path.join(OUT, "Ahmad-Bayrakdar-CV-fullstack.pdf"), os.path.join(ROOT, "public", "Ahmad-Bayrakdar-CV.pdf"))
-    print("master -> public/Ahmad-Bayrakdar-CV.pdf")
+    if "--publish" in sys.argv:  # only when Ahmad has approved the new public CV
+        shutil.copy2(os.path.join(OUT, "Ahmad-Bayrakdar-CV-ai-product-engineer.pdf"), os.path.join(ROOT, "public", "Ahmad-Bayrakdar-CV.pdf"))
+        print("master -> public/Ahmad-Bayrakdar-CV.pdf")

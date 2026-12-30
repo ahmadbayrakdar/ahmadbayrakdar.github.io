@@ -1,0 +1,18 @@
+---
+import type { Media } from '../lib/types';
+interface Props { media: Media | null | undefined; alt?: string; sizes?: string; eager?: boolean; class?: string }
+const { media, alt, sizes = '100vw', eager = false, class: cls } = Astro.props;
+---
+{media && (
+  <img
+    class:list={['shot', cls]}
+    src={media.url}
+    srcset={media.thumb_url ? `${media.thumb_url} 800w, ${media.url} ${media.width}w` : undefined}
+    sizes={sizes}
+    width={media.width}
+    height={media.height}
+    alt={alt ?? media.alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+)}

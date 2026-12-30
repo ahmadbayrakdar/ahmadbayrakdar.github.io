@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
+import { CASE_STUDIES } from './src/data/home';
 
 export default defineConfig({
   site: 'https://ahmadbayrakdar.github.io',
@@ -10,7 +11,13 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'auto' },
   integrations: [
     react(),
-    sitemap({ filter: (page) => !page.includes('/admin/') }),
+    sitemap({
+      filter: (page) => {
+        if (page.includes('/admin/')) return false;
+        const slug = page.match(/\/projects\/([^/]+)\/$/)?.[1];
+        return !slug || CASE_STUDIES.includes(slug);
+      },
+    }),
   ],
   devToolbar: { enabled: false },
 });
